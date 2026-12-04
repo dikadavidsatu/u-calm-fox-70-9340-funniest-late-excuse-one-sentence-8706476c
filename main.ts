@@ -38,15 +38,23 @@ function checkGate(line: string): number {
   return n;
 }
 
-const chars = checkGate(EXCUSE);
+// The checked entry text: run the gate first, then hand back the exact
+// string to write, so the write below can never drift from the check.
+function entryText(): string {
+  checkGate(EXCUSE);
+  return EXCUSE;
+}
+
+const text = entryText();
+const chars = [...text].length;
 
 mkdirSync(outDir, { recursive: true });
 // Write exactly the line and nothing else: no trailing newline, so the
 // file's character count is the line's character count (117, gate is 1-199).
-writeFileSync(join(outDir, "entry.txt"), EXCUSE, "utf8");
+writeFileSync(join(outDir, "entry.txt"), text, "utf8");
 // Read back and confirm the file holds exactly the checked line.
 const written = readFileSync(join(outDir, "entry.txt"), "utf8");
-if (written !== EXCUSE) {
+if (written !== text) {
   throw new Error("entry.txt does not match the checked line");
 }
 console.log(`wrote ${chars}-character entry to ${join(outDir, "entry.txt")}`);
